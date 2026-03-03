@@ -1,0 +1,11 @@
+CREATE INDEX ON media (media_date DESC);
+CREATE INDEX ON media (classified);
+CREATE INDEX ON media (drive_url_hash);
+CREATE INDEX ON media_projects (project_id);
+CREATE INDEX ON media_projects (media_id);
+CREATE INDEX ON media_sports (sport_id);
+CREATE INDEX ON media_athletes (athlete_id);
+CREATE INDEX ON media_events (event_id);
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+CREATE INDEX ON media USING GIN (title gin_trgm_ops);
+CREATE INDEX ON media USING GIN (caption gin_trgm_ops);
