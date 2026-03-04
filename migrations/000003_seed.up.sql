@@ -4,24 +4,27 @@
 
 -- Funding sources
 INSERT INTO funding_sources (id, name, type) VALUES
-    ('11111111-0000-0000-0000-000000000001', 'Municipal Sports Fund', 'municipal'),
-    ('11111111-0000-0000-0000-000000000002', 'State Athletics Program', 'state')
+    ('11111111-0000-0000-0000-000000000001', 'Municipal', 'municipal'),
+    ('11111111-0000-0000-0000-000000000002', 'Estadual', 'estadual'),
+    ('11111111-0000-0000-0000-000000000003', 'Federal', 'federal'),
+    ('11111111-0000-0000-0000-000000000004', 'Privado', 'privado')
 ON CONFLICT DO NOTHING;
 
 -- Projects
 INSERT INTO projects (id, name, description, funding_source_id, active) VALUES
-    ('22222222-0000-0000-0000-000000000001', 'Youth Swimming Initiative', 'Swimming training for youth', '11111111-0000-0000-0000-000000000001', true),
-    ('22222222-0000-0000-0000-000000000002', 'Track & Field Development', 'Regional track program', '11111111-0000-0000-0000-000000000002', true),
-    ('22222222-0000-0000-0000-000000000003', 'Community Basketball League', 'Community basketball program', '11111111-0000-0000-0000-000000000001', true)
+    ('22222222-0000-0000-0000-000000000001', 'Projeto inicial municipal', 'Projeto inicial municipal', '11111111-0000-0000-0000-000000000001', true),
+    ('22222222-0000-0000-0000-000000000002', 'Projeto inicial estadual', 'Projeto inicial estadual', '11111111-0000-0000-0000-000000000002', true),
+    ('22222222-0000-0000-0000-000000000003', 'Projeto inicial federal', 'Projeto inicial federal', '11111111-0000-0000-0000-000000000003', true),
+    ('22222222-0000-0000-0000-000000000004', 'Projeto inicial privado', 'Projeto inicial privado', '11111111-0000-0000-0000-000000000004', true)
 ON CONFLICT DO NOTHING;
 
 -- Sports
 INSERT INTO sports (id, name) VALUES
-    ('33333333-0000-0000-0000-000000000001', 'Swimming'),
-    ('33333333-0000-0000-0000-000000000002', 'Athletics'),
-    ('33333333-0000-0000-0000-000000000003', 'Basketball'),
-    ('33333333-0000-0000-0000-000000000004', 'Football'),
-    ('33333333-0000-0000-0000-000000000005', 'Volleyball')
+    ('33333333-0000-0000-0000-000000000001', 'Atletismo'),
+    ('33333333-0000-0000-0000-000000000002', 'Natação'),
+    ('33333333-0000-0000-0000-000000000003', 'Judo'),
+    ('33333333-0000-0000-0000-000000000004', 'Goalball'),
+    ('33333333-0000-0000-0000-000000000005', 'Karate')
 ON CONFLICT DO NOTHING;
 
 -- Project-sport associations
@@ -40,8 +43,8 @@ ON CONFLICT DO NOTHING;
 
 -- Events
 INSERT INTO events (id, name, description, start_date, end_date) VALUES
-    ('55555555-0000-0000-0000-000000000001', 'State Swimming Championship 2025', 'Annual state swimming championship', '2025-03-01', '2025-03-03'),
-    ('55555555-0000-0000-0000-000000000002', 'Regional Track Meet 2025', 'Regional track and field event', '2025-04-15', '2025-04-16')
+    ('55555555-0000-0000-0000-000000000001', 'Campeonato estadual de atletismo', 'Campeonato estadual de atletismo', '2025-03-01', '2025-03-03'),
+    ('55555555-0000-0000-0000-000000000002', 'Campeonato estadual de natação', 'Campeonato estadual de natação', '2025-04-15', '2025-04-16')
 ON CONFLICT DO NOTHING;
 
 -- Media
