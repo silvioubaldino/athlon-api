@@ -5,19 +5,21 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/org/athlon/internal/drive"
 	"github.com/org/athlon/internal/model"
 	"github.com/org/athlon/internal/repository"
 )
 
 // MediaService handles business logic for media items.
 type MediaService struct {
-	repo     *repository.MediaRepository
-	projRepo *repository.ProjectRepository
+	repo        *repository.MediaRepository
+	projRepo    *repository.ProjectRepository
+	driveClient *drive.Client
 }
 
 // NewMediaService creates a new MediaService.
-func NewMediaService(repo *repository.MediaRepository, projRepo *repository.ProjectRepository) *MediaService {
-	return &MediaService{repo: repo, projRepo: projRepo}
+func NewMediaService(repo *repository.MediaRepository, projRepo *repository.ProjectRepository, driveClient *drive.Client) *MediaService {
+	return &MediaService{repo: repo, projRepo: projRepo, driveClient: driveClient}
 }
 
 // Create validates and creates a new media item.
@@ -54,6 +56,26 @@ func (s *MediaService) Create(ctx context.Context, req model.MediaCreateRequest,
 	req.SportIDs = deduplicate(req.SportIDs)
 	req.AthleteIDs = deduplicate(req.AthleteIDs)
 	req.EventIDs = deduplicate(req.EventIDs)
+
+	// Fetch Drive metadata if client is available and we are missing fields
+	needsMetadata := req.Title == nil || *req.Title == "" || req.ThumbnailURL == nil || *req.ThumbnailURL == "" || req.MimeType == nil || *req.MimeType == ""
+	if s.driveClient != nil && needsMetadata {
+		fileID, extractErr := drive.ExtractFileID(req.DriveURL)
+		if extractErr == nil {
+			meta, metaErr := s.driveClient.GetFileMetadata(ctx, fileID)
+			if metaErr == nil && meta != nil {
+				if req.Title == nil || *req.Title == "" {
+					req.Title = &meta.Name
+				}
+				if req.ThumbnailURL == nil || *req.ThumbnailURL == "" {
+					req.ThumbnailURL = &meta.Thumbnail
+				}
+				if req.MimeType == nil || *req.MimeType == "" {
+					req.MimeType = &meta.MimeType
+				}
+			}
+		}
+	}
 
 	return s.repo.Create(ctx, req, hash, userUID)
 }

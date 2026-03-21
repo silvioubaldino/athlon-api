@@ -1,0 +1,311 @@
+openapi: 3.0.3
+info:
+  title: Athlon POC API
+  description: API interna para o sistema de gerenciamento de mídias fotográficas.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+    description: Servidor Local
+  - url: https://api.athlon.ambiente.url
+    description: Servidor de Produção (Cloud Run)
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Token ID gerado pelo Firebase Authentication.
+
+  schemas:
+    Media:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        drive_url:
+          type: string
+          format: uri
+        title:
+          type: string
+        caption:
+          type: string
+        media_date:
+          type: string
+          format: date
+          example: "2026-03-20"
+        author:
+          type: string
+        thumbnail_url:
+          type: string
+          format: uri
+          description: "URL da miniatura proveniente do Google Drive."
+        mime_type:
+          type: string
+          example: "image/jpeg"
+        classified:
+          type: boolean
+        created_by:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        project_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        sport_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        athlete_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        event_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+
+    MediaCreateRequest:
+      type: object
+      required:
+        - drive_url
+      properties:
+        drive_url:
+          type: string
+          format: uri
+          description: URL original do arquivo no Google Drive.
+        title:
+          type: string
+          description: Opcional. Se não fornecido, o Backend buscará no Google Drive API.
+        caption:
+          type: string
+        media_date:
+          type: string
+          format: date
+        author:
+          type: string
+        thumbnail_url:
+          type: string
+          format: uri
+          description: URL do preview buscado pelo Frontend no Drive Picker. Se enviado junto do title, bypassa a checagem no backend.
+        mime_type:
+          type: string
+        project_ids:
+          type: array
+          items:
+             type: string
+             format: uuid
+        sport_ids:
+          type: array
+          items:
+             type: string
+             format: uuid
+        athlete_ids:
+          type: array
+          items:
+             type: string
+             format: uuid
+        event_ids:
+          type: array
+          items:
+             type: string
+             format: uuid
+
+    MediaUpdateRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        caption:
+          type: string
+        media_date:
+          type: string
+          format: date
+        author:
+          type: string
+        thumbnail_url:
+          type: string
+          format: uri
+        mime_type:
+          type: string
+        classified:
+          type: boolean
+        project_ids:
+          type: array
+          items:
+             type: string
+             format: uuid
+        sport_ids:
+          type: array
+          items:
+             type: string
+             format: uuid
+        athlete_ids:
+          type: array
+          items:
+             type: string
+             format: uuid
+        event_ids:
+          type: array
+          items:
+             type: string
+             format: uuid
+
+    PaginatedMediaResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Media'
+        total:
+          type: integer
+        page:
+          type: integer
+        page_size:
+          type: integer
+        pages:
+          type: integer
+
+security:
+  - BearerAuth: []
+
+paths:
+  /api/v1/media:
+    get:
+      summary: Lista mídias filtradas e paginadas
+      tags:
+        - media
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: page_size
+          schema:
+            type: integer
+            default: 20
+        - in: query
+          name: classified
+          schema:
+             type: boolean
+        - in: query
+          name: q
+          schema:
+            type: string
+            description: "Busca Full Text (Título e Legenda)"
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMediaResponse'
+    post:
+      summary: Cadastra uma nova Mídia (vindo do Flow do Drive Picker)
+      tags:
+        - media
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MediaCreateRequest'
+      responses:
+        '201':
+          description: Mídia criada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Media'
+        '409':
+          description: Mídia duplicada (URL já existe)
+        '422':
+          description: Erro de Validação ou Regras de Negócio
+
+  /api/v1/media/{id}:
+    get:
+      summary: Retorna uma mídia detalhada por ID
+      tags:
+        - media
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Media'
+        '404':
+          description: Não Encontrado
+    patch:
+      summary: Atualiza classe e metadados de uma Mídia
+      tags:
+        - media
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MediaUpdateRequest'
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Media'
+    delete:
+      summary: Deleta uma mídia
+      tags:
+        - media
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Sucesso (No Content)
+
+  /api/v1/media/classification/next:
+    get:
+      summary: Pega o próximo arquivo pendente de classificação
+      tags:
+        - media
+      responses:
+        '200':
+          description: Retorna a Mídia mais antiga ainda não classificada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Media'
+        '404':
+          description: Não há mídias não classificadas

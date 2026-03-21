@@ -25,9 +25,9 @@ func NewMediaRepository(pool *pgxpool.Pool) *MediaRepository {
 func (r *MediaRepository) GetByHash(ctx context.Context, hash string) (*model.Media, error) {
 	var m model.Media
 	err := r.pool.QueryRow(ctx,
-		`SELECT id, drive_url, title, caption, TO_CHAR(media_date,'YYYY-MM-DD'), author, classified, created_by, created_at, updated_at
+		`SELECT id, drive_url, title, caption, TO_CHAR(media_date,'YYYY-MM-DD'), author, thumbnail_url, mime_type, classified, created_by, created_at, updated_at
          FROM media WHERE drive_url_hash = $1`, hash).
-		Scan(&m.ID, &m.DriveURL, &m.Title, &m.Caption, &m.MediaDate, &m.Author, &m.Classified, &m.CreatedBy, &m.CreatedAt, &m.UpdatedAt)
+		Scan(&m.ID, &m.DriveURL, &m.Title, &m.Caption, &m.MediaDate, &m.Author, &m.ThumbnailURL, &m.MimeType, &m.Classified, &m.CreatedBy, &m.CreatedAt, &m.UpdatedAt)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, fmt.Errorf("media: %w", ErrNotFound)
@@ -47,11 +47,11 @@ func (r *MediaRepository) Create(ctx context.Context, req model.MediaCreateReque
 
 	var m model.Media
 	err = tx.QueryRow(ctx,
-		`INSERT INTO media (drive_url, drive_url_hash, title, caption, media_date, author, classified, created_by)
-         VALUES ($1, $2, $3, $4, $5::date, $6, false, $7)
-         RETURNING id, drive_url, title, caption, TO_CHAR(media_date,'YYYY-MM-DD'), author, classified, created_by, created_at, updated_at`,
-		req.DriveURL, hash, req.Title, req.Caption, req.MediaDate, req.Author, createdBy).
-		Scan(&m.ID, &m.DriveURL, &m.Title, &m.Caption, &m.MediaDate, &m.Author, &m.Classified, &m.CreatedBy, &m.CreatedAt, &m.UpdatedAt)
+		`INSERT INTO media (drive_url, drive_url_hash, title, caption, media_date, author, thumbnail_url, mime_type, classified, created_by)
+         VALUES ($1, $2, $3, $4, $5::date, $6, $7, $8, false, $9)
+         RETURNING id, drive_url, title, caption, TO_CHAR(media_date,'YYYY-MM-DD'), author, thumbnail_url, mime_type, classified, created_by, created_at, updated_at`,
+		req.DriveURL, hash, req.Title, req.Caption, req.MediaDate, req.Author, req.ThumbnailURL, req.MimeType, createdBy).
+		Scan(&m.ID, &m.DriveURL, &m.Title, &m.Caption, &m.MediaDate, &m.Author, &m.ThumbnailURL, &m.MimeType, &m.Classified, &m.CreatedBy, &m.CreatedAt, &m.UpdatedAt)
 	if err != nil {
 		if isUniqueViolation(err) {
 			return nil, fmt.Errorf("media already exists: %w", ErrDuplicate)
@@ -75,9 +75,9 @@ func (r *MediaRepository) Create(ctx context.Context, req model.MediaCreateReque
 func (r *MediaRepository) GetByID(ctx context.Context, id string) (*model.Media, error) {
 	var m model.Media
 	err := r.pool.QueryRow(ctx,
-		`SELECT id, drive_url, title, caption, TO_CHAR(media_date,'YYYY-MM-DD'), author, classified, created_by, created_at, updated_at
+		`SELECT id, drive_url, title, caption, TO_CHAR(media_date,'YYYY-MM-DD'), author, thumbnail_url, mime_type, classified, created_by, created_at, updated_at
          FROM media WHERE id = $1`, id).
-		Scan(&m.ID, &m.DriveURL, &m.Title, &m.Caption, &m.MediaDate, &m.Author, &m.Classified, &m.CreatedBy, &m.CreatedAt, &m.UpdatedAt)
+		Scan(&m.ID, &m.DriveURL, &m.Title, &m.Caption, &m.MediaDate, &m.Author, &m.ThumbnailURL, &m.MimeType, &m.Classified, &m.CreatedBy, &m.CreatedAt, &m.UpdatedAt)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, fmt.Errorf("media %s: %w", id, ErrNotFound)
@@ -111,7 +111,7 @@ func (r *MediaRepository) List(ctx context.Context, params model.MediaListParams
 
 	offset := (params.Page - 1) * params.PageSize
 	listSQL := `SELECT m.id, m.drive_url, m.title, m.caption,
-                    TO_CHAR(m.media_date,'YYYY-MM-DD'), m.author, m.classified, m.created_by, m.created_at, m.updated_at
+                    TO_CHAR(m.media_date,'YYYY-MM-DD'), m.author, m.thumbnail_url, m.mime_type, m.classified, m.created_by, m.created_at, m.updated_at
                 FROM media m` + where + ` ORDER BY ` + orderBy +
 		fmt.Sprintf(` LIMIT %d OFFSET %d`, params.PageSize, offset)
 
@@ -124,7 +124,7 @@ func (r *MediaRepository) List(ctx context.Context, params model.MediaListParams
 	var items []model.Media
 	for rows.Next() {
 		var m model.Media
-		if err := rows.Scan(&m.ID, &m.DriveURL, &m.Title, &m.Caption, &m.MediaDate, &m.Author, &m.Classified, &m.CreatedBy, &m.CreatedAt, &m.UpdatedAt); err != nil {
+		if err := rows.Scan(&m.ID, &m.DriveURL, &m.Title, &m.Caption, &m.MediaDate, &m.Author, &m.ThumbnailURL, &m.MimeType, &m.Classified, &m.CreatedBy, &m.CreatedAt, &m.UpdatedAt); err != nil {
 			return nil, fmt.Errorf("scan media: %w", err)
 		}
 		items = append(items, m)
@@ -178,6 +178,16 @@ func (r *MediaRepository) Update(ctx context.Context, id string, req model.Media
 	if req.Author != nil {
 		setClauses = append(setClauses, fmt.Sprintf("author = $%d", argIdx))
 		args = append(args, req.Author)
+		argIdx++
+	}
+	if req.ThumbnailURL != nil {
+		setClauses = append(setClauses, fmt.Sprintf("thumbnail_url = $%d", argIdx))
+		args = append(args, req.ThumbnailURL)
+		argIdx++
+	}
+	if req.MimeType != nil {
+		setClauses = append(setClauses, fmt.Sprintf("mime_type = $%d", argIdx))
+		args = append(args, req.MimeType)
 		argIdx++
 	}
 	if req.Classified != nil {

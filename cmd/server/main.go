@@ -13,6 +13,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	chimiddleware "github.com/go-chi/chi/v5/middleware"
 	"github.com/org/athlon/internal/config"
+	"github.com/org/athlon/internal/drive"
 	"github.com/org/athlon/internal/handler"
 	"github.com/org/athlon/internal/middleware"
 	"github.com/org/athlon/internal/repository"
@@ -60,13 +61,19 @@ func main() {
 	eventRepo := repository.NewEventRepository(pool)
 	mediaRepo := repository.NewMediaRepository(pool)
 
+	// Initialize Google Drive Client
+	driveClient, err := drive.NewClient(ctx)
+	if err != nil {
+		slog.Warn("failed to initialize Google Drive client; Drive features will be unavailable", "error", err)
+	}
+
 	// Services
 	fsSvc := service.NewFundingSourceService(fsRepo)
 	projSvc := service.NewProjectService(projRepo)
 	sportSvc := service.NewSportService(sportRepo)
 	athleteSvc := service.NewAthleteService(athleteRepo)
 	eventSvc := service.NewEventService(eventRepo)
-	mediaSvc := service.NewMediaService(mediaRepo, projRepo)
+	mediaSvc := service.NewMediaService(mediaRepo, projRepo, driveClient)
 
 	// Router
 	r := chi.NewRouter()
