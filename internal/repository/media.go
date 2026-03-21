@@ -103,14 +103,14 @@ func (r *MediaRepository) List(ctx context.Context, params model.MediaListParams
 	where, args := buildMediaFilters(params)
 	orderBy := mediaOrderBy(params.OrderBy)
 
-	countSQL := `SELECT COUNT(DISTINCT m.id) FROM media m` + where
+	countSQL := `SELECT COUNT(m.id) FROM media m` + where
 	var total int
 	if err := r.pool.QueryRow(ctx, countSQL, args...).Scan(&total); err != nil {
 		return nil, fmt.Errorf("count media: %w", err)
 	}
 
 	offset := (params.Page - 1) * params.PageSize
-	listSQL := `SELECT DISTINCT m.id, m.drive_url, m.title, m.caption,
+	listSQL := `SELECT m.id, m.drive_url, m.title, m.caption,
                     TO_CHAR(m.media_date,'YYYY-MM-DD'), m.author, m.classified, m.created_by, m.created_at, m.updated_at
                 FROM media m` + where + ` ORDER BY ` + orderBy +
 		fmt.Sprintf(` LIMIT %d OFFSET %d`, params.PageSize, offset)
