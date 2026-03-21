@@ -36,10 +36,10 @@ type MediaCreateRequest struct {
 	Author       *string  `json:"author"        validate:"omitempty,max=200"`
 	ThumbnailURL *string  `json:"thumbnail_url" validate:"omitempty"`
 	MimeType     *string  `json:"mime_type"     validate:"omitempty,max=100"`
-	ProjectIDs []string `json:"project_ids" validate:"dive,uuid4"`
-	SportIDs   []string `json:"sport_ids"   validate:"dive,uuid4"`
-	AthleteIDs []string `json:"athlete_ids" validate:"dive,uuid4"`
-	EventIDs   []string `json:"event_ids"   validate:"dive,uuid4"`
+	ProjectIDs []string `json:"project_ids" validate:"dive,uuid"`
+	SportIDs   []string `json:"sport_ids"   validate:"dive,uuid"`
+	AthleteIDs []string `json:"athlete_ids" validate:"dive,uuid"`
+	EventIDs   []string `json:"event_ids"   validate:"dive,uuid"`
 }
 
 // MediaUpdateRequest is the payload for partially updating a media item.
@@ -50,10 +50,10 @@ type MediaUpdateRequest struct {
 	Author       *string   `json:"author"        validate:"omitempty,max=200"`
 	ThumbnailURL *string   `json:"thumbnail_url" validate:"omitempty"`
 	MimeType     *string   `json:"mime_type"     validate:"omitempty,max=100"`
-	ProjectIDs *[]string `json:"project_ids" validate:"omitempty,dive,uuid4"`
-	SportIDs   *[]string `json:"sport_ids"   validate:"omitempty,dive,uuid4"`
-	AthleteIDs *[]string `json:"athlete_ids" validate:"omitempty,dive,uuid4"`
-	EventIDs   *[]string `json:"event_ids"   validate:"omitempty,dive,uuid4"`
+	ProjectIDs *[]string `json:"project_ids" validate:"omitempty,dive,uuid"`
+	SportIDs   *[]string `json:"sport_ids"   validate:"omitempty,dive,uuid"`
+	AthleteIDs *[]string `json:"athlete_ids" validate:"omitempty,dive,uuid"`
+	EventIDs   *[]string `json:"event_ids"   validate:"omitempty,dive,uuid"`
 	Classified *bool     `json:"classified"`
 }
 

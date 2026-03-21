@@ -17,7 +17,7 @@ type Project struct {
 type CreateProjectRequest struct {
 	Name            string  `json:"name"             validate:"required,max=200"`
 	Description     *string `json:"description"`
-	FundingSourceID string  `json:"funding_source_id" validate:"required,uuid4"`
+	FundingSourceID string  `json:"funding_source_id" validate:"required,uuid"`
 	Active          *bool   `json:"active"`
 }
 
@@ -25,6 +25,6 @@ type CreateProjectRequest struct {
 type UpdateProjectRequest struct {
 	Name            *string `json:"name"             validate:"omitempty,max=200"`
 	Description     *string `json:"description"`
-	FundingSourceID *string `json:"funding_source_id" validate:"omitempty,uuid4"`
+	FundingSourceID *string `json:"funding_source_id" validate:"omitempty,uuid"`
 	Active          *bool   `json:"active"`
 }

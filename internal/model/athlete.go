@@ -15,13 +15,13 @@ type Athlete struct {
 // CreateAthleteRequest is the payload for creating an athlete.
 type CreateAthleteRequest struct {
 	Name           string  `json:"name"             validate:"required,max=200"`
-	PrimarySportID *string `json:"primary_sport_id" validate:"omitempty,uuid4"`
+	PrimarySportID *string `json:"primary_sport_id" validate:"omitempty,uuid"`
 	Active         *bool   `json:"active"`
 }
 
 // UpdateAthleteRequest is the payload for partially updating an athlete.
 type UpdateAthleteRequest struct {
 	Name           *string `json:"name"             validate:"omitempty,max=200"`
-	PrimarySportID *string `json:"primary_sport_id" validate:"omitempty,uuid4"`
+	PrimarySportID *string `json:"primary_sport_id" validate:"omitempty,uuid"`
 	Active         *bool   `json:"active"`
 }
