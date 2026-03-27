@@ -19,8 +19,8 @@ func NewPool(ctx context.Context, cfg *Config) (*pgxpool.Pool, error) {
 		return nil, fmt.Errorf("unable to parse database config: %w", err)
 	}
 
-	// For compatibility with connection poolers like PgBouncer in transaction mode
-	dbConfig.ConnConfig.DefaultQueryExecMode = pgx.QueryExecModeDescribeExec
+
+	dbConfig.ConnConfig.DefaultQueryExecMode = pgx.QueryExecModeSimpleProtocol
 
 	pool, err := pgxpool.NewWithConfig(ctx, dbConfig)
 	if err != nil {
@@ -37,7 +37,6 @@ func NewPool(ctx context.Context, cfg *Config) (*pgxpool.Pool, error) {
 }
 
 // RunMigrations runs all pending database migrations.
-// In non-development environments, it stops before migration 000003 (seed data).
 func RunMigrations(databaseURL string, env string) error {
 	m, err := migrate.New("file://migrations", databaseURL)
 	if err != nil {
@@ -45,16 +44,9 @@ func RunMigrations(databaseURL string, env string) error {
 	}
 	defer m.Close()
 
-	if env == "development" {
-		// Run all migrations including seed
-		if err := m.Up(); err != nil && err != migrate.ErrNoChange {
-			return fmt.Errorf("migration failed: %w", err)
-		}
-	} else {
-		// Run only up to migration 2 (schema + indexes), skip seed
-		if err := m.Migrate(2); err != nil && err != migrate.ErrNoChange {
-			return fmt.Errorf("migration failed: %w", err)
-		}
+	// Run all migrations.
+	if err := m.Up(); err != nil && err != migrate.ErrNoChange {
+		return fmt.Errorf("migration failed: %w", err)
 	}
 
 	slog.Info("database migrations applied")
